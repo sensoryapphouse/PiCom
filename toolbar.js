@@ -1,6 +1,9 @@
 var btnsLabels = new Array(10);
 var buttonCount = 0;
 var textToSpeak = "";
+// A recording occupies a tile even when it adds no synthesis text.
+// Keep one undo point per committed tile, including across strip wraps.
+var messageStarts = [];
 var ctx;
 var timerTpad = null;
 
@@ -31,10 +34,13 @@ function goHome() {
 
 function doBackspace() {
     spelling = false;
-    textToSpeak = textToSpeak.replaceAll(' |  | ', ' | ');
-    textToSpeak = textToSpeak.replaceAll('  ', ' ');
-    if (textToSpeak.length > 0)
+    if (messageStarts.length)
+        textToSpeak = textToSpeak.slice(0, messageStarts.pop());
+    else if (textToSpeak.length > 0) {
+        // Preserve legacy deletion of text added without a visible tile.
+        textToSpeak = textToSpeak.replaceAll(' |  | ', ' | ').replaceAll('  ', ' ');
         textToSpeak = textToSpeak.substring(0, textToSpeak.lastIndexOf(' |'));
+    }
     if (buttonCount > 0) {
         buttonCount--;
         ctx.fillStyle = "#FFFFFF";
@@ -49,6 +55,7 @@ function doBackspace() {
 }
 
 function doClear() {
+    messageStarts.length = 0;
     spelling = false;
     ctx.fillStyle = "#FFFFFF";
     textToSpeak = "";
