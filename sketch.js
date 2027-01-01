@@ -1198,6 +1198,7 @@ function justSelected(x1, y1) {
             return;
         }
         var btnId = myBoard.grid.order[y][x];
+        const messageStart = textToSpeak.length;
 
         if (btnId == null) {
             return;
@@ -1362,6 +1363,7 @@ function justSelected(x1, y1) {
                                 ctx.drawImage(imgs[imgIndex].canvas, 2 + buttonCount * 100, 2, 96, 120);
                         }
                     }
+                    messageStarts.push(messageStart);
                     buttonCount++;
                 }
                 else if (spelling) { // add letter to previous symbol
